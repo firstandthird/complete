@@ -10,9 +10,11 @@
   No upstream First & Third release is a prerequisite for this migration.
 - Escaped listClass before HTML interpolation and guarded selection of empty
   results. Both added regressions fail when their corresponding fix is removed.
-- npm audit reports zero known advisories for the complete installed tree.
-  This does not establish that the old dependencies were secure: the legacy
-  lockfile audit also reported zero, and package audits do not cover all defects.
+- `npm audit --include=dev` reports zero known advisories for the updated tree,
+  versus 132 in the original lockfile (33 critical, 65 high, 31 moderate, 3 low).
+  The initial production-only audit missed the obsolete development toolchain.
+  GitHub reports a different default-branch count (157), reflecting a separate
+  advisory source. Package audits do not cover all defects.
 
 ## Upstream packaging qualification
 
