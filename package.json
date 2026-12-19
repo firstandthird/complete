@@ -48,8 +48,7 @@
   "files": [
     "index.js",
     "dist",
-    "styles.css",
-    "docs/modernization-audit.md"
+    "styles.css"
   ],
   "engines": {
     "node": "^22.12.0 || ^24.0.0 || >=26.0.0"

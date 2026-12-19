@@ -56,5 +56,3 @@ bundlers, not server-side Node execution (the runtime requires a DOM). CSS is no
 
 Publishing runs lint, browser tests, and a fresh build. For a local tarball,
 run `npm run build` before `npm pack`.
-
-See [the modernization audit](docs/modernization-audit.md) for remaining work.
