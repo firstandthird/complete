@@ -1,4 +1,3 @@
-/* eslint-env browser */
 import Domodule from 'domodule';
 import Bequest from 'bequest';
 import debounce from 'tinybounce';
@@ -73,7 +72,7 @@ export default class Index extends Domodule {
     let extra = '';
 
     if (this.listClass) {
-      extra += ` class="${this.listClass}"`;
+      extra += this.escape` class="${this.listClass}"`;
     }
 
     let output = `<ul${extra}>`;
@@ -132,11 +131,11 @@ export default class Index extends Domodule {
 
       if (typeof vals[i] === 'string') {
         output += vals[i].replace(/&/g, '&amp;')
-                         .replace(/>/g, '&gt;')
-                         .replace(/</g, '&lt;')
-                         .replace(/"/g, '&quot;')
-                         .replace(/'/g, '&#39;')
-                         .replace(/`/g, '&#96;');
+          .replace(/>/g, '&gt;')
+          .replace(/</g, '&lt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;')
+          .replace(/`/g, '&#96;');
       }
     });
 
@@ -172,6 +171,10 @@ export default class Index extends Domodule {
 
     if (this.currentIndex >= items.length) {
       this.currentIndex = items.length - 1;
+    }
+
+    if (!items.length) {
+      return;
     }
 
     items[this.currentIndex].click();
