@@ -25,6 +25,11 @@ import Complete from '@firstandthird/complete';
 </div>
 ```
 
+Autocomplete endpoints are requested with native Fetch and must return a JSON array
+of strings or `{ value, name }` objects. Network errors, unsuccessful HTTP responses,
+and invalid JSON leave existing results unchanged. Browsers must support Fetch
+(or the host application must supply a polyfill).
+
 ## Development
 
 Use Node 22.12+ (Node 24 is recommended and pinned in `.node-version`).

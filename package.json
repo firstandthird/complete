@@ -32,15 +32,14 @@
   "homepage": "https://github.com/firstandthird/complete#readme",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@vitest/browser-playwright": "^5.1.2",
     "eslint": "^10.17.0",
     "globals": "^17.0.0",
+    "playwright": "^1.66.1",
     "vite": "^8.4.4",
-    "vitest": "^5.1.2",
-    "@vitest/browser-playwright": "^5.1.2",
-    "playwright": "^1.66.1"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
-    "bequest": "^2.1.0",
     "domassist": "^2.3.2",
     "domodule": "^8.2.1",
     "tinybounce": "^1.2.0"

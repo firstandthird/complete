@@ -12,7 +12,6 @@ test('CommonJS output retains shared runtime dependency references', () => {
   }
   const dependencies = {
     domodule: HostDomodule,
-    bequest: class Bequest {},
     tinybounce: fn => fn,
     domassist: {}
   };

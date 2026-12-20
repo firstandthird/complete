@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import Bequest from 'bequest';
 import Complete from '../dist/complete.js';
 import Domodule from 'domodule';
 
@@ -141,7 +140,7 @@ describe('Complete in Chromium', () => {
   });
 
   it('debounces searches and URL-encodes the trimmed term', async () => {
-    const request = vi.spyOn(Bequest, 'request').mockImplementation(() => {});
+    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('[]'));
     instance.search({ value: 'first' }, null, {});
     instance.search({ value: ' a&b /? ' }, null, {});
     await expect.poll(() => request.mock.calls.length).toBe(1);
@@ -149,23 +148,49 @@ describe('Complete in Chromium', () => {
   });
 
   it('supports action endpoint and list class overrides', async () => {
-    const request = vi.spyOn(Bequest, 'request').mockImplementation((url, method, data, callback) => {
-      callback(null, { data: ['Result'] });
-    });
+    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(['Result']));
     instance.search({ value: 'query' }, null, { endpoint: '/other?q=${term}', listClass: 'custom' });
-    await expect.poll(() => request.mock.calls.length).toBe(1);
-    expect(request.mock.calls[0][0]).toBe('/other?q=query');
+    await expect.poll(() => instance.els.resultsContainer.querySelector('ul')?.className).toBe('custom');
+    expect(request).toHaveBeenCalledExactlyOnceWith('/other?q=query');
     expect(instance.els.resultsContainer.querySelector('ul').className).toBe('custom');
   });
 
-  it('handles request errors without rendering', async () => {
-    vi.spyOn(Bequest, 'request').mockImplementation((url, method, data, callback) => {
-      callback(new Error('offline'));
-    });
+  it.each([400, 404, 500])('ignores HTTP %i responses even with valid result JSON', async status => {
+    const response = Response.json(['Unexpected'], { status });
+    const json = vi.spyOn(response, 'json');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(response);
+    instance.render(['Existing']);
+    instance.currentIndex = 0;
+    instance.endpoint = '/autocomplete.json?q=${term}';
+    instance.term = 'query';
     const render = vi.spyOn(instance, 'render');
-    instance.search({ value: 'query' }, null, {});
-    await new Promise(resolve => setTimeout(resolve, 30));
+
+    await Complete.prototype.fetch.call(instance);
+
+    expect(json).not.toHaveBeenCalled();
     expect(render).not.toHaveBeenCalled();
+    expect(instance.currentIndex).toBe(0);
+    expect(instance.els.resultsContainer.textContent).toBe('Existing');
+  });
+
+  it.each(['network error', 'invalid JSON'])('handles %s without rendering or rejecting', async failure => {
+    const request = vi.spyOn(globalThis, 'fetch');
+    if (failure === 'network error') {
+      request.mockRejectedValue(new TypeError('offline'));
+    } else {
+      request.mockResolvedValue(new Response('not JSON'));
+    }
+    instance.render(['Existing']);
+    instance.currentIndex = 0;
+    instance.endpoint = '/autocomplete.json?q=${term}';
+    instance.term = 'query';
+    const render = vi.spyOn(instance, 'render');
+
+    await expect(Complete.prototype.fetch.call(instance)).resolves.toBeUndefined();
+
+    expect(render).not.toHaveBeenCalled();
+    expect(instance.currentIndex).toBe(0);
+    expect(instance.els.resultsContainer.textContent).toBe('Existing');
   });
 
   it('suppresses native change events but allows selection events', () => {

@@ -1,5 +1,4 @@
 import Domodule from 'domodule';
-import Bequest from 'bequest';
 import debounce from 'tinybounce';
 import { on, addClass, removeClass, find, fire } from 'domassist';
 
@@ -49,18 +48,25 @@ export default class Index extends Domodule {
     this.fetch();
   }
 
-  fetch() {
+  async fetch() {
     const url = this.endpoint.replace(/\$\{term\}/g, encodeURIComponent(this.term));
+    let results;
 
-    Bequest.request(url, 'GET', {}, (err, resp) => {
-      // @TODO: Do something with this?
-      if (err) {
-        return false;
+    try {
+      const response = await globalThis.fetch(url);
+
+      if (!response.ok) {
+        return;
       }
 
-      this.currentIndex = -1;
-      this.render(resp.data);
-    });
+      results = await response.json();
+    } catch {
+      // Preserve existing results when the request fails or JSON is invalid.
+      return;
+    }
+
+    this.currentIndex = -1;
+    this.render(results);
   }
 
   render(results) {
