@@ -56,12 +56,12 @@ export default class Index extends Domodule {
       const response = await globalThis.fetch(url);
 
       if (!response.ok) {
-        return;
+        throw new Error(`Autocomplete request failed: HTTP ${response.status}`);
       }
 
       results = await response.json();
-    } catch {
-      // Preserve existing results when the request fails or JSON is invalid.
+    } catch (error) {
+      this.log(error);
       return;
     }
 

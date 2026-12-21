@@ -25,10 +25,25 @@ import Complete from '@firstandthird/complete';
 </div>
 ```
 
-Autocomplete endpoints are requested with native Fetch and must return a JSON array
-of strings or `{ value, name }` objects. Network errors, unsuccessful HTTP responses,
-and invalid JSON leave existing results unchanged. Browsers must support Fetch
-(or the host application must supply a polyfill).
+## Response format
+
+Your endpoint should return a JSON array. Use strings when the label and selected
+value are the same:
+
+```json
+["Apple", "Banana", "Cherry"]
+```
+
+To show a different label, return objects with `name` and `value` strings. `name`
+is displayed in the results and search input; `value` is stored in the optional
+hidden input (`data-name="value"`) when a result is selected.
+
+```json
+[
+  { "name": "Apple", "value": "apple" },
+  { "name": "Banana", "value": "banana" }
+]
+```
 
 ## Development
 

@@ -158,6 +158,7 @@ describe('Complete in Chromium', () => {
   it.each([400, 404, 500])('ignores HTTP %i responses even with valid result JSON', async status => {
     const response = Response.json(['Unexpected'], { status });
     const json = vi.spyOn(response, 'json');
+    const log = vi.spyOn(instance, 'log');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(response);
     instance.render(['Existing']);
     instance.currentIndex = 0;
@@ -168,6 +169,7 @@ describe('Complete in Chromium', () => {
     await Complete.prototype.fetch.call(instance);
 
     expect(json).not.toHaveBeenCalled();
+    expect(log).toHaveBeenCalledExactlyOnceWith(new Error(`Autocomplete request failed: HTTP ${status}`));
     expect(render).not.toHaveBeenCalled();
     expect(instance.currentIndex).toBe(0);
     expect(instance.els.resultsContainer.textContent).toBe('Existing');
@@ -175,8 +177,10 @@ describe('Complete in Chromium', () => {
 
   it.each(['network error', 'invalid JSON'])('handles %s without rendering or rejecting', async failure => {
     const request = vi.spyOn(globalThis, 'fetch');
+    const log = vi.spyOn(instance, 'log');
+    const error = new TypeError('offline');
     if (failure === 'network error') {
-      request.mockRejectedValue(new TypeError('offline'));
+      request.mockRejectedValue(error);
     } else {
       request.mockResolvedValue(new Response('not JSON'));
     }
@@ -187,6 +191,12 @@ describe('Complete in Chromium', () => {
     const render = vi.spyOn(instance, 'render');
 
     await expect(Complete.prototype.fetch.call(instance)).resolves.toBeUndefined();
+
+    expect(log).toHaveBeenCalledOnce();
+    expect(log.mock.calls[0][0]).toBeInstanceOf(failure === 'network error' ? TypeError : SyntaxError);
+    if (failure === 'network error') {
+      expect(log).toHaveBeenCalledWith(error);
+    }
 
     expect(render).not.toHaveBeenCalled();
     expect(instance.currentIndex).toBe(0);
