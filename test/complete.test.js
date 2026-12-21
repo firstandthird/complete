@@ -158,13 +158,13 @@ describe('Complete in Chromium', () => {
   it.each([400, 404, 500])('ignores HTTP %i responses even with valid result JSON', async status => {
     const response = Response.json(['Unexpected'], { status });
     const json = vi.spyOn(response, 'json');
-    const log = vi.spyOn(instance, 'log');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(response);
     instance.render(['Existing']);
     instance.currentIndex = 0;
     instance.endpoint = '/autocomplete.json?q=${term}';
     instance.term = 'query';
     const render = vi.spyOn(instance, 'render');
+    const log = vi.spyOn(instance, 'log');
 
     await Complete.prototype.fetch.call(instance);
 
@@ -177,7 +177,6 @@ describe('Complete in Chromium', () => {
 
   it.each(['network error', 'invalid JSON'])('handles %s without rendering or rejecting', async failure => {
     const request = vi.spyOn(globalThis, 'fetch');
-    const log = vi.spyOn(instance, 'log');
     const error = new TypeError('offline');
     if (failure === 'network error') {
       request.mockRejectedValue(error);
@@ -189,6 +188,7 @@ describe('Complete in Chromium', () => {
     instance.endpoint = '/autocomplete.json?q=${term}';
     instance.term = 'query';
     const render = vi.spyOn(instance, 'render');
+    const log = vi.spyOn(instance, 'log');
 
     await expect(Complete.prototype.fetch.call(instance)).resolves.toBeUndefined();
 
