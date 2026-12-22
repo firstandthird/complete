@@ -7,13 +7,13 @@
     <link rel="stylesheet" type="text/css" media="all" href="../styles.css">
   </head>
   <body>
-    <div data-module="Complete" data-module-endpoint="../test/autocomplete.json?q=${term}">
+    <div data-module="Complete" data-module-endpoint="/autocomplete.json?q=${term}">
       <input type="text" data-name="input" data-action="search" data-action-type="input" placeholder="Search for something">
       <div data-name="resultsContainer">
         <ul data-name="results"></ul>
       </div>
       <p>Some copy here</p>
     </div>
-    <script src="../dist/complete.bundle.js"></script>
+    <script type="module" src="../index.js"></script>
   </body>
 </html>

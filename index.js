@@ -1,6 +1,4 @@
-/* eslint-env browser */
 import Domodule from 'domodule';
-import Bequest from 'bequest';
 import debounce from 'tinybounce';
 import { on, addClass, removeClass, find, fire } from 'domassist';
 
@@ -50,18 +48,25 @@ export default class Index extends Domodule {
     this.fetch();
   }
 
-  fetch() {
+  async fetch() {
     const url = this.endpoint.replace(/\$\{term\}/g, encodeURIComponent(this.term));
+    let results;
 
-    Bequest.request(url, 'GET', {}, (err, resp) => {
-      // @TODO: Do something with this?
-      if (err) {
-        return false;
+    try {
+      const response = await globalThis.fetch(url);
+
+      if (!response.ok) {
+        throw new Error(`Autocomplete request failed: HTTP ${response.status}`);
       }
 
-      this.currentIndex = -1;
-      this.render(resp.data);
-    });
+      results = await response.json();
+    } catch (error) {
+      this.log(error);
+      return;
+    }
+
+    this.currentIndex = -1;
+    this.render(results);
   }
 
   render(results) {
@@ -73,7 +78,7 @@ export default class Index extends Domodule {
     let extra = '';
 
     if (this.listClass) {
-      extra += ` class="${this.listClass}"`;
+      extra += this.escape` class="${this.listClass}"`;
     }
 
     let output = `<ul${extra}>`;
@@ -132,11 +137,11 @@ export default class Index extends Domodule {
 
       if (typeof vals[i] === 'string') {
         output += vals[i].replace(/&/g, '&amp;')
-                         .replace(/>/g, '&gt;')
-                         .replace(/</g, '&lt;')
-                         .replace(/"/g, '&quot;')
-                         .replace(/'/g, '&#39;')
-                         .replace(/`/g, '&#96;');
+          .replace(/>/g, '&gt;')
+          .replace(/</g, '&lt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;')
+          .replace(/`/g, '&#96;');
       }
     });
 
@@ -172,6 +177,10 @@ export default class Index extends Domodule {
 
     if (this.currentIndex >= items.length) {
       this.currentIndex = items.length - 1;
+    }
+
+    if (!items.length) {
+      return;
     }
 
     items[this.currentIndex].click();

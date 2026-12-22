@@ -5,3 +5,8 @@ test/dist
 dist
 .idea/
 test/*.dist.*
+
+coverage/
+playwright-report/
+test-results/
+.vitest/
